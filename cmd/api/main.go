@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/andreev012789-hash/likes-matches/internal/config"
 	"github.com/andreev012789-hash/likes-matches/internal/handler"
+	"github.com/andreev012789-hash/likes-matches/internal/pprofserver"
 	"github.com/andreev012789-hash/likes-matches/internal/producer"
 	"github.com/andreev012789-hash/likes-matches/internal/ratelimit"
 	"github.com/andreev012789-hash/likes-matches/internal/repository"
@@ -70,6 +72,19 @@ func main() {
 		Handler:           h.Router(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
+
+	pprofSrv := pprofserver.New(cfg.PprofAddr)
+	go func() {
+		logger.Info("starting pprof", "pprof_addr", cfg.PprofAddr)
+		if err := pprofSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			logger.Error("pprof server failed", "error", err)
+		}
+	}()
+	defer func() {
+		if err := pprofSrv.Close(); err != nil {
+			logger.Error("pprof close failed", "error", err)
+		}
+	}()
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
