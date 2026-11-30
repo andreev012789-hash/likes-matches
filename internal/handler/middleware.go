@@ -24,6 +24,7 @@ func logging(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 
 		slog.Info("request",
+			"request_id", requestIDFrom(r.Context()),
 			"method", r.Method,
 			"path", r.URL.Path,
 			"status", rec.status,

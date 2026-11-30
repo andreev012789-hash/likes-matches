@@ -43,6 +43,7 @@ func New(profiles ProfileStore, likes LikeStore, limiter Limiter, publisher Publ
 
 func (h *Handler) Router() http.Handler {
 	r := chi.NewRouter()
+	r.Use(requestID)
 	r.Use(logging)
 	r.Get("/health", health)
 	r.Post("/profiles", h.CreateProfile)
