@@ -22,6 +22,7 @@ func logging(next http.Handler) http.Handler {
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 
 		next.ServeHTTP(rec, r)
+		countRequest(rec.status, time.Since(start))
 
 		slog.Info("request",
 			"request_id", requestIDFrom(r.Context()),
