@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -119,7 +120,8 @@ func TestCreateLike(t *testing.T) {
 				},
 			}
 
-			h := New(nil, store, fakeLimiter{allow: !tt.blocked}, &fakePublisher{})
+			publisher := &fakePublisher{err: tt.pubErr}
+			h := New(nil, store, fakeLimiter{allow: !tt.blocked}, publisher)
 
 			req := httptest.NewRequest(http.MethodPost, "/likes", strings.NewReader(tt.body))
 			rec := httptest.NewRecorder()
@@ -132,6 +134,14 @@ func TestCreateLike(t *testing.T) {
 
 			if !strings.Contains(rec.Body.String(), tt.wantBody) {
 				t.Errorf("body = %q, want it to contain %q", rec.Body.String(), tt.wantBody)
+			}
+
+			var gotEvents []string
+			for _, e := range publisher.events {
+				gotEvents = append(gotEvents, e.Type)
+			}
+			if !slices.Equal(gotEvents, tt.wantEvents) {
+				t.Errorf("events = %v, want %v", gotEvents, tt.wantEvents)
 			}
 		})
 	}
