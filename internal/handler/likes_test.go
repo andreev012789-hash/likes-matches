@@ -57,6 +57,7 @@ func TestCreateLike(t *testing.T) {
 		blocked    bool
 		pubErr     error
 		wantEvents []string
+		limiterErr error
 	}{
 		{
 			name:       "self like",
@@ -110,6 +111,13 @@ func TestCreateLike(t *testing.T) {
 			wantBody:   `"matched":false`,
 			wantEvents: []string{event.TypeLikeCreated},
 		},
+		{
+			name:       "limiter error",
+			body:       `{"from_id":1,"to_id":2}`,
+			limiterErr: errors.New("redis down"),
+			wantStatus: http.StatusInternalServerError,
+			wantBody:   `"rate limiter unavailable"`,
+		},
 	}
 
 	for _, tt := range tests {
@@ -121,7 +129,7 @@ func TestCreateLike(t *testing.T) {
 			}
 
 			publisher := &fakePublisher{err: tt.pubErr}
-			h := New(nil, store, fakeLimiter{allow: !tt.blocked}, publisher)
+			h := New(nil, store, fakeLimiter{allow: !tt.blocked, err: tt.limiterErr}, publisher)
 
 			req := httptest.NewRequest(http.MethodPost, "/likes", strings.NewReader(tt.body))
 			rec := httptest.NewRecorder()
