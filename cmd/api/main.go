@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/andreev012789-hash/likes-matches/internal/cache"
 	"github.com/andreev012789-hash/likes-matches/internal/config"
 	"github.com/andreev012789-hash/likes-matches/internal/handler"
 	"github.com/andreev012789-hash/likes-matches/internal/pprofserver"
@@ -65,7 +66,8 @@ func main() {
 
 	profileRepo := repository.NewProfileRepositore(pool)
 	likeRepo := repository.NewLikeRepository(pool)
-	h := handler.New(profileRepo, likeRepo, limiter, prod)
+	profileCache := cache.NewProfileCache(profileRepo, cache.NewRedisKV(rdb))
+	h := handler.New(profileCache, likeRepo, limiter, prod)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
