@@ -17,7 +17,7 @@ type ProfileRepository struct {
 	pool *pgxpool.Pool
 }
 
-func NewProfileRepositore(pool *pgxpool.Pool) *ProfileRepository {
+func NewProfileRepository(pool *pgxpool.Pool) *ProfileRepository {
 	return &ProfileRepository{pool: pool}
 }
 

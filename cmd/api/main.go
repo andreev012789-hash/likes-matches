@@ -64,7 +64,7 @@ func main() {
 		}
 	}()
 
-	profileRepo := repository.NewProfileRepositore(pool)
+	profileRepo := repository.NewProfileRepository(pool)
 	likeRepo := repository.NewLikeRepository(pool)
 	profileCache := cache.NewProfileCache(profileRepo, cache.NewRedisKV(rdb))
 	h := handler.New(profileCache, likeRepo, limiter, prod)
