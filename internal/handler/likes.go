@@ -34,6 +34,7 @@ func (h *Handler) createLike(w http.ResponseWriter, r *http.Request) {
 
 	allowed, err := h.limiter.Allow(r.Context(), req.FromID)
 	if err != nil {
+		slog.Error("rate limit", "request_id", requestIDFrom(r.Context()), "error", err)
 		writeError(w, http.StatusInternalServerError, "rate limiter unavailable")
 		return
 	}
